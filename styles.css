@@ -1,0 +1,84 @@
+:root {
+    --primary-color: #11f120; 
+    --secondary-color: #0056b3;
+    --accent-color: #f4f6f8;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--accent-color);
+    color: #333;
+}
+
+.bg-cecyte {
+    background-color: var(--primary-color) !important;
+}
+
+.btn-cecyte {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+}
+
+.btn-cecyte:hover {
+    background-color: #f3fcf9;
+    color: white;
+}
+.card {
+    border-radius: 10px;
+    border: none;
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+}
+.chat-box {
+    height: 320px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.chat-message {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 15px;
+    max-width: 80%;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.user-msg {
+    background-color: #d1e7dd;
+    color: #0f5132;
+    margin-left: auto;
+    border-bottom-right-radius: 2px;
+}
+
+.bot-msg {
+    background-color: #f1f3f5;
+    color: #495057;
+    border: 1px solid #e9ecef;
+    margin-right: auto;
+    border-bottom-left-radius: 2px;
+}
+
+    
+.ratio iframe {
+    border-radius: 8px;
+}
+
+footer {
+    background-color: #212529 !important;
+    font-size: 0.9rem;
+}
+
+#mitos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
