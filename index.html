@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EducSex - CECYTEM Villa Victoria</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6.4 (Íconos) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SDK Oficial de Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --teal-dark: #115e59;
+            --teal-main: #0f766e;
+            --teal-light: #ccfbf1;
+            --slate-dark: #0f172a;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .bg-teal-main { background-color: var(--teal-main) !important; }
+        .bg-teal-dark { background-color: var(--teal-dark) !important; }
+        .text-teal-main { color: var(--teal-main) !important; }
+        .btn-teal {
+            background-color: var(--teal-main);
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-teal:hover {
+            background-color: var(--teal-dark);
+            color: #ffffff;
+        }
+        #pantallaAcceso {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #042f2e 0%, #115e59 50%, #0f172a 100%);
+        }
+        .hero-cecy {
+            position: relative;
+            overflow: hidden;
+            color: #ffffff;
+            background-color: #042f2e;
+            min-height: 470px;
+            display: flex;
+            align-items: center;
+        }
+        .hero-bg-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            z-index: 0;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(4, 47, 46, 0.88) 0%, rgba(17, 94, 89, 0.78) 100%);
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        .card-img-uniform {
+            height: 180px;
+            object-fit: cover;
+            width: 100%;
+        }
+        .dev-img-uniform {
+            height: 230px;
+            object-fit: cover;
+            width: 100%;
+            transition: transform 0.3s ease;
+        }
+        .dev-card:hover .dev-img-uniform {
+            transform: scale(1.04);
+        }
+    </style>
+</head>
+<body>
+    <!-- ==========================================================
+         PANTALLA 1: REGISTRO E INICIO DE SESIÓN
+         ========================================================== -->
+    <section id="pantallaAcceso" class="d-flex align-items-center justify-content-center p-3">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="max-width: 440px; width: 100%;">
+            <div class="bg-teal-dark text-white text-center p-4">
+                <img src="descargar.jpg" alt="Logo CECYTEM" class="rounded-3 bg-white p-1 shadow-sm mb-2" style="width: 68px; height: 68px; object-fit: contain;">
+                <h1 class="h4 fw-bold mb-0">EducSex</h1>
+                <small class="text-uppercase fw-semibold" style="color: #99f6e4; letter-spacing: 1px;">CECYTEM Villa Victoria</small>
+            </div>
+            <ul class="nav nav-tabs nav-fill bg-light fw-semibold small" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active text-teal-main py-3" id="tabRegistro" type="button" onclick="cambiarModoAuth('registro')">
+                        Registrarse
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link text-secondary py-3" id="tabLogin" type="button" onclick="cambiarModoAuth('login')">
+                        Iniciar Sesión
+                    </button>
+                </li>
+            </ul>
+            <div class="card-body p-4">
+                <form id="formRegistro" onsubmit="procesarAcceso(event, 'registro')">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">NOMBRE COMPLETO</label>
+                        <input type="text" id="regNombre" class="form-control rounded-3" required placeholder="Ej. Ana María Pérez">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">CORREO ELECTRÓNICO</label>
+                        <input type="email" id="regEmail" class="form-control rounded-3" required placeholder="alumno@cecytem.mx">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">CREA UNA CONTRASEÑA</label>
+                        <input type="password" id="regPassword" class="form-control rounded-3" required minlength="6" placeholder="Mínimo 6 caracteres">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-secondary">TIPO DE CUENTA (ROL)</label>
+                        <select id="regRol" class="form-select rounded-3">
+                            <option value="Usuario">Estudiante / Usuario</option>
+                            <option value="Administrador">Administrador / Docente</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-teal w-100 py-2.5 rounded-3 shadow-sm">
+                        Crear Cuenta y Entrar
+                    </button>
+                </form>
+                <form id="formLogin" onsubmit="procesarAcceso(event, 'login')" class="d-none">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">CORREO INSTITUCIONAL</label>
+                        <input type="email" id="loginEmail" class="form-control rounded-3" required placeholder="alumno@cecytem.mx">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-secondary">CONTRASEÑA</label>
+                        <input type="password" id="loginPassword" class="form-control rounded-3" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-teal w-100 py-2.5 rounded-3 shadow-sm">
+                        Entrar a la Plataforma
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!-- ==========================================================
+         PANTALLA 2: CONTENIDO PRINCIPAL
+         ========================================================== -->
+    <div id="contenidoPrincipal" class="d-none flex-column min-vh-100">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top shadow-sm">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="#inicio">
+                    <img src="descargar.jpg" alt="Logo CECYTEM" class="rounded-2" style="width: 38px; height: 38px; object-fit: contain;">
+                    <div class="lh-1">
+                        <span class="fw-bold text-dark d-block">EducSex</span>
+                        <small class="text-teal-main fw-semibold" style="font-size: 0.7rem;">CECYTEM VILLA VICTORIA</small>
+                    </div>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 small fw-semibold">
+                        <li class="nav-item"><a class="nav-link" href="#inicio">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#explicacion">¿Qué es?</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#normativa">Estadísticas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#prevencion">Prevención</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#metodos">Anticonceptivos</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#mitos">Mitos</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#mapa">Salud</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#test">Test</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#gemini">Gemini AI</a></li>
+                        <li class="nav-item"><a class="nav-link text-teal-main fw-bold" href="#galeria">Equipo</a></li>
+                    </ul>
+                    <div class="d-flex gap-2">
+                        <a href="#ayuda" class="btn btn-danger btn-sm rounded-pill px-3 fw-semibold">
+                            <i class="fa-solid fa-phone me-1"></i> Ayuda
+                        </a>
+                        <button type="button" onclick="cerrarSesion()" class="btn btn-dark btn-sm rounded-pill px-3 fw-semibold">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> Salir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="bg-dark text-white py-2 border-bottom border-secondary">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center small gap-2">
+                <div>
+                    <span id="badgeRolActivo" class="badge bg-info text-dark text-uppercase me-2">Rol: Estudiante</span>
+                    <span id="saludoUsuarioActivo" class="text-light">Sesión activa</span>
+                </div>
+                <span id="infoPanelAdmin" class="d-none text-warning fw-semibold">
+                    <i class="fa-solid fa-shield-halved me-1"></i> Panel Administrador Activo: Gestión de módulos y base de datos Supabase
+                </span>
+            </div>
+        </div>
+        <!-- HERO SECTION -->
+        <section id="inicio" class="hero-cecy py-5">
+            <img id="imagenFondoHero" src="Cecycerro.jpg" alt="Plantel CECYTEM Villa Victoria" class="hero-bg-img">
+            <div class="hero-overlay"></div>
+            <div class="container hero-content py-4">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7 text-center text-lg-start">
+                        <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: rgba(20, 184, 166, 0.25); color: #5eead4; border: 1px solid rgba(94, 234, 212, 0.4);">
+                            PROYECTO ESCOLAR COMUNITARIO (PEC)
+                        </span>
+                        <h1 class="display-5 fw-bold mb-3">
+                            Plataforma de Concientización y <span style="color: #2dd4bf;">Apoyo Juvenil</span>.
+                        </h1>
+                        <p class="lead text-light opacity-75 mb-4">
+                            Herramienta interactiva para brindar orientación, redes de apoyo y prevención del embarazo adolescente en el CECYTEM Villa Victoria.
+                        </p>
+                        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start align-items-center">
+                            <a href="#gemini" class="btn btn-teal btn-lg px-4 rounded-3 shadow">Consultar con Gemini AI</a>
+                            <a href="#galeria" class="btn btn-outline-light btn-lg px-4 rounded-3">Ver Desarrolladores</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card bg-dark bg-opacity-75 text-white border-secondary rounded-4 p-4 shadow-lg">
+                            <h3 class="h5 fw-bold mb-3" style="color: #5eead4;">
+                                <i class="fa-solid fa-lightbulb me-2"></i>Objetivo del Proyecto
+                            </h3>
+                            <p class="small text-light opacity-75 mb-0 lh-lg">
+                                Desarrollar una página web interactiva con módulos informativos, estadísticas oficiales de Villa Victoria, geolocalización de centros médicos locales, test automatizados y acceso directo a Gemini AI de apoyo anónimo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- MÓDULO: ¿QUÉ ES Y POR QUÉ SUCEDE? -->
+        <section id="explicacion" class="py-5 container">
+            <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                <h2 class="fw-bold text-dark">¿Qué es el Embarazo Adolescente y por qué sucede?</h2>
+                <p class="text-muted">Comprender las causas y el contexto social nos ayuda a implementar mejores estrategias de apoyo.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <h3 class="h5 fw-bold text-teal-main mb-3">
+                            <i class="fa-solid fa-circle-question me-2"></i>¿Qué es y por qué sucede?
+                        </h3>
+                        <p class="small text-secondary mb-0 lh-lg">
+                            El embarazo en la adolescencia ocurre cuando una joven queda embarazada durante su etapa juvenil. Se origina por factores como la falta de acceso a información objetiva, desinformación sobre métodos anticonceptivos, mitos arraigados y presiones del entorno social.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <h3 class="h5 fw-bold text-teal-main mb-3">
+                            <i class="fa-solid fa-bullhorn me-2"></i>Campañas de Concientización
+                        </h3>
+                        <ul class="small text-secondary mb-0 ps-3 lh-lg">
+                            <li><strong>Pláticas informativas:</strong> Talleres presenciales y escolares.</li>
+                            <li><strong>Murales juveniles:</strong> Expresión visual en espacios educativos.</li>
+                            <li><strong>Foros de debate:</strong> Conversatorios abiertos sobre salud reproductiva.</li>
+                            <li><strong>Plataformas web:</strong> Como este sitio interactivo EducSex.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- MÓDULO: SECCIÓN NORMATIVA E INSTITUCIONAL -->
+        <section id="normativa" class="py-5 bg-light border-top border-bottom">
+            <div class="container">
+                <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                    <span class="badge bg-teal-main text-white rounded-pill px-3 py-2 mb-2">CONTEXTO REGIONAL Y OFICIAL</span>
+                    <h2 class="fw-bold text-dark">Información Normativa e Institucional</h2>
+                    <p class="text-muted">Datos estadísticos oficiales y alianzas institucionales para la salud juvenil en Villa Victoria.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                            <div class="mb-3 text-teal-main fs-2"><i class="fa-solid fa-chart-pie"></i></div>
+                            <h3 class="h5 fw-bold text-dark">Estadísticas INEGI y Secretaría de Salud del EDOMEX</h3>
+                            <p class="small text-secondary lh-lg">
+                                De acuerdo con los indicadores sociodemográficos del <strong>INEGI</strong> y la <strong>Secretaría de Salud del Estado de México</strong>, el municipio de Villa Victoria presenta retos importantes en materia de natalidad juvenil en comparación con el promedio estatal.
+                            </p>
+                            <ul class="small text-secondary ps-3 mb-0">
+                                <li><strong>Variables geográficas:</strong> Mayor incidencia en localidades rurales alejadas de la cabecera municipal.</li>
+                                <li><strong>Variables socioeconómicas:</strong> Deserción escolar temprana y acceso limitado a orientación preventiva continua.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                            <div class="mb-3 text-danger fs-2"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                            <h3 class="h5 fw-bold text-dark">Derechos Reproductivos y Apoyo IMSS Bienestar</h3>
+                            <p class="small text-secondary lh-lg">
+                                En coordinación con los módulos de <strong>IMSS Bienestar en Villa Victoria</strong>, se garantiza el derecho de los jóvenes a recibir orientación gratuita, confidencial y libre de discriminación sobre sus derechos sexuales y reproductivos.
+                            </p>
+                            <ul class="small text-secondary ps-3 mb-0">
+                                <li><strong>Impacto personal y profesional:</strong> Un embarazo temprano afecta la continuidad académica y las metas profesionales.</li>
+                                <li><strong>Bienestar socioemocional:</strong> El acompañamiento médico y psicológico oportuno fortalece la toma de decisiones.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- MÓDULO: PREVENCIÓN -->
+        <section id="prevencion" class="py-5 container">
+            <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                <h2 class="fw-bold text-dark">Prevención del Embarazo Adolescente</h2>
+                <p class="text-muted">Un enfoque responsable hacia tu salud corporal, tus metas académicas y tu proyecto de vida.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <div class="fs-2 text-teal-main mb-3"><i class="fa-solid fa-user-graduate"></i></div>
+                        <h3 class="h5 fw-bold">Proyecto de Vida</h3>
+                        <p class="small text-secondary mb-0">Tomar decisiones informadas te permite continuar tus estudios y alcanzar metas profesionales a tu ritmo.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <div class="fs-2 text-danger mb-3"><i class="fa-solid fa-heart-pulse"></i></div>
+                        <h3 class="h5 fw-bold">Salud Corporal</h3>
+                        <p class="small text-secondary mb-0">El cuerpo en la etapa adolescente está en pleno desarrollo. Cuidarlo previene riesgos físicos y emocionales.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <div class="fs-2 text-primary mb-3"><i class="fa-solid fa-comments"></i></div>
+                        <h3 class="h5 fw-bold">Consentimiento y Respeto</h3>
+                        <p class="small text-secondary mb-0">Toda relación debe basarse en el diálogo abierto, el respeto mutuo, la libertad y la total ausencia de presiones.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- MÓDULO: MÉTODOS ANTICONCEPTIVOS -->
+        <section id="metodos" class="py-5 bg-light border-top border-bottom">
+            <div class="container">
+                <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                    <h2 class="fw-bold text-dark">Métodos Anticonceptivos</h2>
+                    <p class="text-muted">Conoce las opciones disponibles para proteger tu salud sexual y reproductiva de manera responsable.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQynsIKtWjw_7nQFuwGsO9rB1zyeM58uBjfSZrc9_ggRw&s=10" alt="Preservativo" class="card-img-uniform bg-secondary-subtle">
+                            <div class="card-body">
+                                <span class="badge bg-success-subtle text-success mb-2">De Barrera</span>
+                                <h3 class="h6 fw-bold">Preservativo / Condón</h3>
+                                <p class="small text-muted mb-2">Doble protección</p>
+                                <p class="small text-secondary mb-0">Es el <strong>único método</strong> que previene embarazos no planeados y protege contra ITS.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnJp4iE7Pz4vQ_0z1-JG-D3mglP7xzRW4rNavplQFbxg&s=10" alt="Implante Subdérmico" class="card-img-uniform bg-secondary-subtle">
+                            <div class="card-body">
+                                <span class="badge bg-primary-subtle text-primary mb-2">Hormonal</span>
+                                <h3 class="h6 fw-bold">Implante Subdérmico</h3>
+                                <p class="small text-muted mb-2">Larga duración</p>
+                                <p class="small text-secondary mb-0">Varilla flexible que se coloca bajo la piel del brazo ofreciendo protección continua por varios años.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIEAWEIsiO9k65ja3jPtQ1zqmyx6ujm7yZyhBieZgSeA&s=10" alt="Píldoras Orales" class="card-img-uniform bg-secondary-subtle">
+                            <div class="card-body">
+                                <span class="badge bg-primary-subtle text-primary mb-2">Hormonal</span>
+                                <h3 class="h6 fw-bold">Píldoras Orales</h3>
+                                <p class="small text-muted mb-2">Uso diario</p>
+                                <p class="small text-secondary mb-0">Pastillas anticonceptivas que requieren estricta disciplina en su horario de toma cotidiana.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkK36Efxism0kjW7xiFr7eNIMMK6BOkPFkbZdQiWqthw&s=10" alt="Anticoncepción de Emergencia" class="card-img-uniform bg-secondary-subtle">
+                            <div class="card-body">
+                                <span class="badge bg-danger-subtle text-danger mb-2">Emergencia</span>
+                                <h3 class="h6 fw-bold">Anticoncepción de Emergencia</h3>
+                                <p class="small text-muted mb-2">Uso exclusivo ocasional</p>
+                                <p class="small text-secondary mb-0">Opción de respaldo dentro de las primeras 72 horas tras una relación sin protección.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- MÓDULO: MITOS Y REALIDADES -->
+        <section id="mitos" class="py-5 container">
+            <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                <h2 class="fw-bold text-dark">Mitos y Realidades</h2>
+                <p class="text-muted">Aclara tus dudas separando la información falsa de la científica.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6suxHX1aXbe_9nrdyB12nFnb9GSWnxNda3oEFMNm-OA&s=10" alt="Mito Primera Vez" class="card-img-uniform bg-secondary-subtle" style="height: 220px;">
+                        <div class="card-body p-4">
+                            <h5 class="h6 text-danger fw-bold"><i class="fa-solid fa-xmark me-1"></i> Mito:</h5>
+                            <p class="small text-dark mb-3">"La primera vez no puedes quedar embarazada."</p>
+                            <hr>
+                            <h5 class="h6 text-teal-main fw-bold"><i class="fa-solid fa-check me-1"></i> Realidad:</h5>
+                            <p class="small text-secondary mb-0">Si hay relaciones sexuales sin protección, existe riesgo real de embarazo desde el primer encuentro.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <img src="https://bebloomers.com/wp-content/uploads/2022/03/doble-proteccion-preservativos.jpg" alt="Mito Doble Condón" class="card-img-uniform bg-secondary-subtle" style="height: 220px;">
+                        <div class="card-body p-4">
+                            <h5 class="h6 text-danger fw-bold"><i class="fa-solid fa-xmark me-1"></i> Mito:</h5>
+                            <p class="small text-dark mb-3">"Usar dos condones juntos da el doble de protección."</p>
+                            <hr>
+                            <h5 class="h6 text-teal-main fw-bold"><i class="fa-solid fa-check me-1"></i> Realidad:</h5>
+                            <p class="small text-secondary mb-0">La fricción entre ambos condones aumenta el riesgo de ruptura. Se debe utilizar únicamente uno de forma adecuada.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- MÓDULO: GEOLOCALIZACIÓN DE CENTROS DE SALUD -->
+        <section id="mapa" class="py-5 bg-light border-top border-bottom">
+            <div class="container">
+                <div class="text-center mx-auto mb-4" style="max-width: 720px;">
+                    <h2 class="fw-bold text-dark">Centros de Salud Locales</h2>
+                    <p class="text-muted">Ubica los centros de apoyo médico e IMSS Bienestar más cercanos en Villa Victoria, Estado de México.</p>
+                </div>
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <div class="ratio ratio-21x9" style="min-height: 360px;">
+                        <iframe 
+                            class="rounded-3 border-0"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3764.123!2d-99.998!3d19.435!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d2822a1a1a1a1a%3A0x123456789abcdef!2sVilla%20Victoria%20Centro!5e0!3m2!1ses!2smx!4v1600000000000!5m2!1ses!2smx" 
+                            allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- MÓDULO: TEST AUTOMATIZADO DE CONOCIMIENTOS -->
+        <section id="test" class="py-5 container" style="max-width: 820px;">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-dark">Test de Conocimientos</h2>
+                <p class="text-muted">Pon a prueba lo que sabes sobre salud sexual y métodos anticonceptivos.</p>
+            </div>
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <form id="quizForm">
+                    <div class="mb-4">
+                        <label class="fw-bold text-dark d-block mb-3">1. ¿Cuál es el único método anticonceptivo que también previene Infecciones de Transmisión Sexual (ITS)?</label>
+                        <div class="form-check p-3 border rounded-3 mb-2">
+                            <input class="form-check-input ms-1 me-2" type="radio" name="p1" id="opt1" value="incorrecto">
+                            <label class="form-check-label small" for="opt1">Pastillas anticonceptivas orales</label>
+                        </div>
+                        <div class="form-check p-3 border rounded-3">
+                            <input class="form-check-input ms-1 me-2" type="radio" name="p1" id="opt2" value="correcto">
+                            <label class="form-check-label small" for="opt2">Preservativo o condón</label>
+                        </div>
+                    </div>
+                    <button type="button" onclick="evaluarTest()" class="btn btn-teal w-100 py-2.5 rounded-3 shadow-sm">
+                        Calcular Resultado
+                    </button>
+                </form>
+                <div id="resultadoTest" class="mt-3 text-center fw-bold"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             MÓDULO: BOTÓN DIRECTO A GEMINI AI (SIN API KEY EN NAVEGADOR)
+             ========================================================== -->
+        <section id="gemini" class="py-5 bg-light border-top border-bottom">
+            <div class="container" style="max-width: 820px;">
+                <div class="text-center mb-4">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 mb-2">
+                        <i class="fa-solid fa-sparkles me-1"></i> INTELIGENCIA ARTIFICIAL DE GOOGLE
+                    </span>
+                    <h2 class="fw-bold text-dark">Asistente de Orientación Gemini AI</h2>
+                    <p class="text-muted">Haz clic en el botón para consultar cualquier duda sobre salud sexual, métodos anticonceptivos o prevención directamente en la plataforma oficial de Gemini.</p>
+                </div>
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                    <div class="mb-3 text-teal-main fs-1">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-dark mb-3">Orientador Juvenil EducSex</h3>
+                    <p class="small text-secondary mb-4 mx-auto" style="max-width: 520px;">
+                        Accede de forma rápida y segura a la inteligencia artificial de Google para obtener información confiable y orientación educativa de apoyo.
+                    </p>
+                    <div>
+                        <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" class="btn btn-teal btn-lg rounded-pill px-5 py-3 shadow-sm fw-semibold">
+                            <i class="fa-solid fa-arrow-up-right-from-square me-2"></i> Consultar con Gemini AI
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÓDULO: GALERÍA DE LOS 5 DESARROLLADORES -->
+        <section id="galeria" class="py-5 container">
+            <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                <span class="badge bg-teal-main text-white rounded-pill px-3 py-2 mb-2">NUESTROS CREADORES</span>
+                <h2 class="fw-bold text-dark">Galería del Equipo Desarrollador</h2>
+                <p class="text-muted">Conoce al equipo detrás de la página web del CECYTEM Villa Victoria.</p>
+            </div>
+            <div class="row g-4 justify-content-center">
+                <div class="col-sm-6 col-md-4">
+                    <div class="card dev-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="position-relative overflow-hidden bg-secondary-subtle">
+                            <img src="img3.jpg" alt="Desarrollador 1" class="dev-img-uniform">
+                            <span class="badge bg-teal-main position-absolute bottom-0 end-0 m-2">Programador</span>
+                        </div>
+                        <div class="card-body text-center">
+                            <h3 class="h6 fw-bold mb-1">Angel David Florencio Carbajal</h3>
+                            <small class="text-muted d-block mb-2">Equipo Beyota / CECYTEM</small>
+                            <p class="small text-secondary mb-0">Manual técnico y control de calidad.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="card dev-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="position-relative overflow-hidden bg-secondary-subtle">
+                            <img src="img2.jpg" alt="Desarrollador 2" class="dev-img-uniform">
+                            <span class="badge bg-teal-main position-absolute bottom-0 end-0 m-2">Base de Datos</span>
+                        </div>
+                        <div class="card-body text-center">
+                            <h3 class="h6 fw-bold mb-1">Jose Guadalupe Gonzalez Avila</h3>
+                            <small class="text-muted d-block mb-2">Equipo Beyota / CECYTEM</small>
+                            <p class="small text-secondary mb-0">Estructura de bases de datos y diagramas.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="card dev-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="position-relative overflow-hidden bg-secondary-subtle">
+                            <img src="img5.jpg" alt="Desarrollador 3" class="dev-img-uniform">
+                            <span class="badge bg-teal-main position-absolute bottom-0 end-0 m-2">Frontend</span>
+                        </div>
+                        <div class="card-body text-center">
+                            <h3 class="h6 fw-bold mb-1">Yoav Mirasol Narcizo</h3>
+                            <small class="text-muted d-block mb-2">Equipo Beyota / CECYTEM</small>
+                            <p class="small text-secondary mb-0">Maquetación web y componentes visuales.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="card dev-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="position-relative overflow-hidden bg-secondary-subtle">
+                            <img src="img4.jpg" alt="Desarrollador 4" class="dev-img-uniform">
+                            <span class="badge bg-teal-main position-absolute bottom-0 end-0 m-2">Diseño UI/UX</span>
+                        </div>
+                        <div class="card-body text-center">
+                            <h3 class="h6 fw-bold mb-1">Derek Zaid Aguilar Florencio</h3>
+                            <small class="text-muted d-block mb-2">Equipo Beyota / CECYTEM</small>
+                            <p class="small text-secondary mb-0">Diseño de interfaces y experiencia de usuario.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="card dev-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="position-relative overflow-hidden bg-secondary-subtle">
+                            <img src="img1.jpg" alt="Desarrollador 5" class="dev-img-uniform">
+                            <span class="badge bg-teal-main position-absolute bottom-0 end-0 m-2">Pruebas / Soporte</span>
+                        </div>
+                        <div class="card-body text-center">
+                            <h3 class="h6 fw-bold mb-1">Gabriel Velazquez Castro</h3>
+                            <small class="text-muted d-block mb-2">Equipo Beyota / CECYTEM</small>
+                            <p class="small text-secondary mb-0">Pruebas del sistema y optimización web.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- LÍNEAS DE AYUDA Y REDES DE APOYO -->
+        <section id="ayuda" class="py-5 bg-teal-dark text-white">
+            <div class="container">
+                <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                    <h2 class="fw-bold">¿Necesitas Ayuda o Orientación Especializada?</h2>
+                    <p style="color: #99f6e4;">Redes de apoyo institucionales gratuitas y confidenciales en México.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card bg-dark bg-opacity-25 text-white border-light border-opacity-25 rounded-4 p-4 text-center h-100">
+                            <i class="fa-solid fa-phone-volume fs-2 mb-3" style="color: #5eead4;"></i>
+                            <h3 class="h5 fw-bold">Línea de la Juventud</h3>
+                            <p class="h3 fw-bold my-2" style="color: #5eead4;">800 911 2000</p>
+                            <small style="color: #ccfbf1;">Atención gratuita, confidencial y disponible 24/7.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-dark bg-opacity-25 text-white border-light border-opacity-25 rounded-4 p-4 text-center h-100">
+                            <i class="fa-solid fa-hospital-user fs-2 mb-3" style="color: #5eead4;"></i>
+                            <h3 class="h5 fw-bold">Servicios Amigables</h3>
+                            <p class="small my-2" style="color: #ccfbf1;">IMSS Bienestar / Centros de Salud</p>
+                            <small style="color: #ccfbf1;">Módulos especializados en atención juvenil en Villa Victoria.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-dark bg-opacity-25 text-white border-light border-opacity-25 rounded-4 p-4 text-center h-100">
+                            <i class="fa-solid fa-school fs-2 mb-3" style="color: #5eead4;"></i>
+                            <h3 class="h5 fw-bold">CECYTEM Villa Victoria</h3>
+                            <p class="small my-2" style="color: #ccfbf1;">Orientación Escolar y Tutorías</p>
+                            <small style="color: #ccfbf1;">Acércate al área de orientación educativa de tu plantel.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- PIE DE PÁGINA -->
+        <footer class="bg-dark text-secondary py-4 mt-auto text-center small">
+            <div class="container">
+                <p class="mb-1 text-light">Desarrollado Por El Equipo Beyota En Conjunto Con © CECYTEM Villa Victoria y Jamones Cerranos — Proyecto Escolar Comunitario (PEC) EducSex 2026</p>
+                <p class="mb-0" style="font-size: 0.75rem;">Módulo: Implementa aplicaciones web</p>
+            </div>
+        </footer>
+    </div>
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- ==========================================================
+         LÓGICA JAVASCRIPT (AUTH, SUPABASE Y TEST)
+         ========================================================== -->
+    <script>
+        const SUPABASE_URL = 'https://rugoocyuqenpnbupjrpv.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_wiSTKprNukSN6U5U4CogdQ_HmWxPytR';
+        const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        let usuarioActualId = null;
+
+        function cambiarModoAuth(modo) {
+            const formLogin = document.getElementById('formLogin');
+            const formRegistro = document.getElementById('formRegistro');
+            const tabLogin = document.getElementById('tabLogin');
+            const tabRegistro = document.getElementById('tabRegistro');
+            if (modo === 'registro') {
+                formRegistro.classList.remove('d-none');
+                formLogin.classList.add('d-none');
+                tabRegistro.classList.add('active', 'text-teal-main');
+                tabRegistro.classList.remove('text-secondary');
+                tabLogin.classList.remove('active', 'text-teal-main');
+                tabLogin.classList.add('text-secondary');
+            } else {
+                formLogin.classList.remove('d-none');
+                formRegistro.classList.add('d-none');
+                tabLogin.classList.add('active', 'text-teal-main');
+                tabLogin.classList.remove('text-secondary');
+                tabRegistro.classList.remove('active', 'text-teal-main');
+                tabRegistro.classList.add('text-secondary');
+            }
+        }
+
+        async function procesarAcceso(e, tipo) {
+            e.preventDefault();
+            let correo = "";
+            let rol = "Usuario";
+            if (tipo === 'registro') {
+                const nombre = document.getElementById('regNombre').value.trim();
+                correo = document.getElementById('regEmail').value.trim().toLowerCase();
+                const password = document.getElementById('regPassword').value;
+                rol = document.getElementById('regRol').value;
+                if (supabaseClient && !SUPABASE_URL.includes('TU-PROYECTO')) {
+                    const rolId = rol === 'Administrador' ? 1 : 2;
+                    const { data, error } = await supabaseClient.from('usuarios').insert([{
+                        nombre: nombre,
+                        correo: correo,
+                        password_hash: password,
+                        rol_id: rolId
+                    }]).select();
+                    if (error) {
+                        alert("Error al registrar en Supabase: " + error.message);
+                        return;
+                    }
+                    if (data && data.length > 0) usuarioActualId = data[0].id;
+                }
+            } else {
+                correo = document.getElementById('loginEmail').value.trim().toLowerCase();
+                if (correo.includes('admin')) rol = "Administrador";
+            }
+
+            document.getElementById('badgeRolActivo').innerText = "Rol: " + rol;
+            document.getElementById('saludoUsuarioActivo').innerText = "Sesión activa: " + correo;
+            if (rol === "Administrador") {
+                document.getElementById('infoPanelAdmin').classList.remove('d-none');
+            } else {
+                document.getElementById('infoPanelAdmin').classList.add('d-none');
+            }
+
+            document.getElementById('pantallaAcceso').classList.add('d-none');
+            document.getElementById('pantallaAcceso').classList.remove('d-flex');
+            document.getElementById('contenidoPrincipal').classList.remove('d-none');
+            document.getElementById('contenidoPrincipal').classList.add('d-flex');
+            window.scrollTo(0, 0);
+        }
+
+        function cerrarSesion() {
+            document.getElementById('formLogin').reset();
+            document.getElementById('formRegistro').reset();
+            document.getElementById('contenidoPrincipal').classList.add('d-none');
+            document.getElementById('contenidoPrincipal').classList.remove('d-flex');
+            document.getElementById('pantallaAcceso').classList.remove('d-none');
+            document.getElementById('pantallaAcceso').classList.add('d-flex');
+        }
+
+        async function evaluarTest() {
+            const opciones = document.getElementsByName('p1');
+            const resultado = document.getElementById('resultadoTest');
+            let respondido = false;
+            let puntaje = 0;
+            let estado = "Reprobado";
+            for (const opt of opciones) {
+                if (opt.checked) {
+                    respondido = true;
+                    if (opt.value === 'correcto') {
+                        puntaje = 100;
+                        estado = "Aprobado";
+                        resultado.innerText = "¡Correcto! El condón es el único método que ofrece doble protección.";
+                        resultado.className = "mt-3 text-center fw-bold text-success";
+                    } else {
+                        puntaje = 0;
+                        estado = "Reforzar";
+                        resultado.innerText = "Incorrecto. Recuerda revisar la sección de métodos anticonceptivos o mitos.";
+                        resultado.className = "mt-3 text-center fw-bold text-danger";
+                    }
+                }
+            }
+            if (!respondido) {
+                alert("Por favor selecciona una respuesta antes de calificar.");
+                return;
+            }
+            if (supabaseClient && !SUPABASE_URL.includes('TU-PROYECTO') && usuarioActualId) {
+                await supabaseClient.from('evaluaciones_resultados').insert([{
+                    usuario_id: usuarioActualId,
+                    puntaje: puntaje,
+                    estado: estado
+                }]);
+            }
+        }
+    </script>
+</body>
+</html>
